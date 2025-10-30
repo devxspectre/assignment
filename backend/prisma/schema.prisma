@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Experience {
+  id          Int      @id @default(autoincrement())
+  locationId  Int
+  location    Location @relation(fields: [locationId], references: [id])
+  title       String
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model Promo {
+  id        Int      @id @default(autoincrement())
+  code      String
+  state     Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Location {
+  id         Int          @id @default(autoincrement())
+  state      String
+  country    String
+  Experience Experience[]
+  Bookings   Booking[]
+}
+
+model Booking {
+  id          Int      @id @default(autoincrement())
+  location    Location @relation(fields: [locationId], references: [id])
+  locationId  Int
+  bookingDate DateTime
+  createdAt   DateTime @default(now())
+}
